@@ -1,138 +1,147 @@
-# Obsidian AI Vault — 多 Agent 共用的自进化知识库架构
+# Obsidian AI Vault — A Self-Evolving Knowledge Base Architecture for Multi-Agent Teams
 
-> **让任意多个 AI Agent（豆包、Trae、Claude、Cursor……）共用一个本地知识库，知识像复利一样自动积累、自动关联、自动净化。**
+> **Let any number of AI agents (Claude, Cursor, Copilot, local LLMs, ...) share one local knowledge base that automatically accumulates, interlinks, and self-purifies knowledge — like compound interest.**
 
-基于 **Karpathy「AI + Obsidian」wiki 方法** 二次进化，解决传统 RAG 向量数据库"没有积累、每次从零开始"的痛点，并针对**多 Agent 协作**场景做了系统性升级。
+Built on top of **Karpathy's "AI + Obsidian" wiki method**, evolved for the **multi-agent collaboration** era. It fixes the core weakness of traditional RAG vector databases (no accumulation, every query starts from zero) and adds systematic upgrades for shared, evolving knowledge.
+
+**[中文版 README](README_zh-CN.md)**
 
 ---
 
-## 为什么值得关注
+## Why This Matters
 
-| 痛点 | 传统 RAG | 本架构 |
+| Problem | Traditional RAG | This Architecture |
 |---|---|---|
-| 知识积累 | ❌ 每次问答从零开始 | ✅ 好回答自动存回，知识复利增长 |
-| 关联理解 | ❌ 只有片段匹配 | ✅ AI 构建概念网络，自动交叉引用 |
-| 多 Agent 共用 | ❌ 单机单 AI | ✅ 任意 Agent 共用，不写死、可替换 |
-| 防污染 | ❌ 垃圾进垃圾出 | ✅ 筛选调查体系 + 状态分级 + 每日自动巡检 |
-| 省 token | ❌ 全库扫描 | ✅ 三级披露 L0/L1/L2，按需读取 |
-| 数据主权 | ❌ 绑定某个 app | ✅ 纯本地 Markdown，随时迁移任意 AI 产品 |
+| Knowledge accumulation | ❌ Every query starts from zero | ✅ Good answers are saved back — knowledge compounds |
+| Relational understanding | ❌ Only fragment matching | ✅ AI builds a concept network with cross-references |
+| Multi-agent sharing | ❌ Single-user, single-AI | ✅ Any agent can use it; nothing is hard-coded |
+| Anti-pollution | ❌ Garbage in, garbage out | ✅ Screening system + status tiers + daily auto-audit |
+| Token efficiency | ❌ Full-vault scans | ✅ 3-tier disclosure (L0/L1/L2), read on demand |
+| Data ownership | ❌ Locked into one app | ✅ Pure local Markdown — switch AI products anytime |
 
 ---
 
-## 核心特性
+## Key Features
 
-1. **三层架构**：原始资料（只读）→ wiki 知识网络（AI 全权维护）→ 规则手册（AI 与用户共同维护）
-2. **三操作闭环**：摄入（AI 提炼+主动关联观察）→ 查询（读索引→综合回答→存回）→ 维护（健康检查+修复）
-3. **多 Agent 协作协议**：每个 Agent 独立标注验证状态、分歧不抹平、通过知识库"对话"
-4. **筛选调查体系**：新素材先过"骗局特征清单"，实践可跑通才进白名单，防 AI 博主割韭菜
-5. **每日自动健康检查**：孤立卡片/死链/重复/矛盾/缺失概念页，自动发现+修复建议
-6. **省 token 三级披露**：规则(L0) → 索引 MOC(L1) → 原子笔记(L2)，禁止全库扫描
-7. **不写死原则**：统一"目标与验收标准"，自由"实现与工具"，每个 Agent 可用自己顺手的工具达成同样效果
+1. **3-layer architecture**: raw sources (read-only) → wiki knowledge network (AI-maintained) → rule handbook (co-maintained by AI + human)
+2. **3-operation loop**: Ingest (AI distills + actively observes links) → Query (read index → synthesize → save back) → Maintain (health check + repair)
+3. **Multi-agent collaboration protocol**: independent verification states, disagreements preserved, agents "talk" through the vault
+4. **Screening system**: new content passes a scam-detection checklist before entering; only what actually works gets whitelisted
+5. **Daily automated health check**: orphans / dead links / duplicates / contradictions / missing concept pages — auto-discovered with fix suggestions
+6. **Token-saving 3-tier disclosure**: rules (L0) → MOC index (L1) → atomic notes (L2); full-vault scans forbidden
+7. **"Don't hard-code" principle**: unify *goals & acceptance criteria*, free *implementation & tools* — every agent can use its own preferred tools to reach the same outcome
 
 ---
 
-## 架构总览
+## Architecture Overview
 
 ```
 ┌─────────────────────────────────────────────────┐
-│ 规则手册 AGENTS.md（AI + 用户共同维护）            │
-│  协作规则 / 目录路由 / 关联协议 / 防污染 / 沉淀铁律 │
+│ Rule Handbook AGENTS.md (AI + human co-maintain) │
+│  collaboration rules / routing / links / anti-   │
+│  pollution / deposit rules                       │
 ├─────────────────────────────────────────────────┤
-│ wiki 知识网络（AI 全权维护，Markdown 文件网络）    │
-│  技能库 10_Skills / 知识层 30_Knowledge           │
-│  + 概念页 + 对比页 + 配方工作流 + MOC 索引        │
+│ Wiki Knowledge Network (AI-maintained, Markdown) │
+│  Skills 10_Skills / Knowledge 30_Knowledge       │
+│  + concept pages + comparison pages + recipes    │
+│  + MOC indexes                                   │
 ├─────────────────────────────────────────────────┤
-│ 原始资料（只读，用户只负责提供好资料）             │
-│  Inbox 待整理 / References 原文存档               │
+│ Raw Sources (read-only, human only adds good    │
+│  materials)                                      │
+│  Inbox (to-organize) / References (archive)      │
 └─────────────────────────────────────────────────┘
-        摄入 ──► 查询 ──► 维护（每日自动）
+        Ingest ──► Query ──► Maintain (daily auto)
 ```
+
+**Demo graph** *(animated knowledge-network visualization of this architecture)*:
+
+![knowledge graph](assets/knowledge-graph.gif)
 
 ---
 
-## 快速开始
+## Quick Start
 
-### 1. 克隆并初始化结构
+### 1. Clone & open as an Obsidian vault
 
 ```bash
 git clone https://github.com/<your>/obsidian-ai-vault.git
 ```
 
-用 Obsidian 打开仓库目录即成为你的知识库。
+Open the folder with Obsidian — it's now your knowledge base.
 
-### 2. 建立目录骨架
+### 2. Create the folder skeleton
 
-按仓库内 `docs/` 的架构说明，创建：
+See `docs/全局流水线地图.md` (routing map):
 
 ```
-00_Inbox/          # 素材投递口（新内容先进这里）
-10_Skills/         # 技能库（原子技能 + MOC 索引）
-20_Projects/       # 进行中项目
-30_Knowledge/      # 长期知识（概念页/知识卡片）
-40_References/     # 原文素材（只读，禁止修改）
-50_Archive/        # 归档
-90_Templates/      # 笔记模板（见 templates/）
-99_System/         # 规则中枢（AGENTS.md / 流水线地图 / 健康检查）
+00_Inbox/          # Material intake (new content lands here first)
+10_Skills/         # Skill library (atomic skills + MOC indexes)
+20_Projects/       # Active projects
+30_Knowledge/      # Long-term knowledge (concept pages / cards)
+40_References/     # Raw material (read-only, never modified)
+50_Archive/        # Archive
+90_Templates/      # Note templates (see templates/)
+99_System/         # Rule hub (AGENTS.md / map / health check)
 ```
 
-### 3. 接入你的 AI Agent
+### 3. Onboard your AI agent
 
-让任意 AI Agent 每次会话前读一次 `AGENTS.md`（约 300 token），即完成接入：
-- 读规则 → 看任务看板 → 按 MOC 索引定位技能 → 完成任务 → 沉淀回库
+Have any AI agent read `AGENTS.md` once per session (~300 tokens). That's the whole onboarding:
+read rules → check task board → locate skills via MOC → do the task → deposit results back.
 
-### 4. 录入第一篇素材
+### 4. Ingest your first material
 
-按 `rules/新素材归纳整理标准流程.md`：解析 → 类型判断 → **关联观察**（AI 主动对比已有笔记提出合并建议）→ 沉淀 → 验证。
+Follow `rules/新素材归纳整理标准流程.md`: parse → classify → **link-observation** (AI proactively compares with existing notes and suggests merges) → deposit → verify.
 
-### 5. 开启每日自动巡检
+### 5. Enable daily auto-audit
 
-把 `skills/库健康检查/SKILL.md` 挂到定时任务（如每天早上），知识库自动保持健康。
+Hook `skills/库健康检查/SKILL.md` into a scheduler (e.g. every morning) to keep the vault healthy automatically.
 
 ---
 
-## 目录结构
+## Repository Structure
 
 ```
-├── AGENTS.md              # 多 Agent 协作总规则（唯一入口）
+├── AGENTS.md              # Multi-agent collaboration rules (single entry)
 ├── docs/
-│   ├── 全局流水线地图.md    # 内容流转 + Agent 协作路径
-│   └── Karpathy方法对比.md  # 与 Karpathy wiki 方法的对比与借鉴
+│   ├── 全局流水线地图.md    # Content flow + collaboration paths
+│   └── Karpathy方法对比.md  # Comparison & borrowings from Karpathy's method
 ├── rules/
-│   └── 新素材归纳整理标准流程.md  # 8步+关联观察，录入标准
-├── templates/             # 6 个笔记模板（技能/概念页/知识卡片/书籍/配方/MOC）
-├── skills/                # 知识库自维护技能
-│   ├── 库健康检查/         # 孤立/死链/重复/矛盾/缺失概念页检查
-│   └── 关联补全/           # 为孤立笔记补建 9 类关联
-└── 筛选调查/              # 防"AI 割韭菜"的素材验证体系
+│   └── 新素材归纳整理标准流程.md  # 8-step + link-observation intake standard
+├── templates/             # 6 note templates (skill/concept/card/book/recipe/MOC)
+├── skills/                # Self-maintenance skills
+│   ├── 库健康检查/         # Orphans/dead links/dups/contradictions check
+│   └── 关联补全/           # Backfill 9 kinds of links for orphan notes
+└── 筛选调查/              # Anti-"AI-scam" material verification system
 ```
 
 ---
 
-## 设计哲学
+## Design Philosophy
 
-1. **统一的是"目标、规则、规范"，自由的是"实现、工具、风格"**——每个 Agent 可用自己顺手的工具达成同样效果，甚至比参考实现更好
-2. **人类只做两件事：提供好资料、提供好问题**——把"书记员"工作交给 AI
-3. **RAG 是检索，知识网络是认知**——坚持结构化沉淀 + 关联，不依赖切片检索
-4. **数据主权在自己手里**——本地 Markdown，随时切换任意 AI 产品，不绑定任何 app
+1. **Unify goals, rules & standards; free implementation, tools & style** — every agent can use its own preferred tools to meet the same outcome, even better than the reference.
+2. **Humans do two things only: provide good materials and ask good questions** — hand the "librarian" work to AI.
+3. **RAG is retrieval; a knowledge network is cognition** — structured deposit + interlinking, not slice-based retrieval.
+4. **Data sovereignty is yours** — local Markdown, switch AI products anytime, never locked in.
 
 ---
 
 ## Roadmap
 
-- [x] 三层架构 + 多 Agent 协作协议
-- [x] 筛选调查防污染体系
-- [x] 概念页模板 + 关联观察（Karpathy 借鉴）
-- [x] 每日自动健康检查
-- [ ] 知识图谱可视化（Obsidian 关系图谱增强）
-- [ ] Agent 间自动消息路由（免人工传话）
-- [ ] 周度自动回顾报告
+- [x] 3-layer architecture + multi-agent collaboration protocol
+- [x] Screening anti-pollution system
+- [x] Concept page templates + link-observation (Karpathy borrowings)
+- [x] Daily automated health check
+- [ ] Knowledge-graph visualization enhancement
+- [ ] Agent-to-agent auto message routing (no human relay)
+- [ ] Weekly auto review report
 
 ---
 
-## 许可
+## License
 
-[MIT License](LICENSE)
+[MIT](LICENSE)
 
 ---
 
-**如果你觉得有用，点个 ⭐ 支持一下，让更多 AI 使用者不被垃圾知识库割韭菜。**
+**If you find this useful, please ⭐ star it — help more AI users escape garbage knowledge bases.**
